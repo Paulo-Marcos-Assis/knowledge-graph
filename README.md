@@ -4,7 +4,7 @@ Repositório para reprodutibilidade: dataset de ouro com 52 triplas rdf validada
 
 Modelo LLM utilizado: `qwen3.8:27b`.
 
-O que tem aqui:
+Conteúdo:
 
 - `dados/ouro_52/` — **dataset ouro validado por humano** (`grafo_ouro.ttl`, base, anotacao, exclusoes, metricas52).
 - `dados/segundo_conjunto_teste2_70_nao_validado/` — **segundo conjunto (70; NAO validado; aberto)**; `FRAUDE_EMPRESA`+`com_empresa_com_pessoa`; `ttl_ok` 70/70; 6.122 triplas.
