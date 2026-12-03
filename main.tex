@@ -170,8 +170,8 @@ Seguindo a refer\^encia da disciplina:
   forma (ex.: tipo de valor certo, valor bem formado; propor\c{c}\~ao
   de valores inv\'alidos sobre o total). Verific\'avel automaticamente.
   \textbf{Aplic\'avel} aqui: RDF v\'alido; SHACL; nome normalizado;
-  data; hoje s\'o reportamos conformidade + contagens (n\~ao um n\'umero
-  novo sem confirma\c{c}\~ao).
+  data; \textbf{implementado}; n\'umero medido em Resultados;
+  inv\'alido e faltante (completude, \`a parte) s\~ao diferentes.
   \item \textbf{Semantic accuracy} = valores representam o mundo real
   (extra\c{c}\~ao imprecisa, fontes n\~ao confi\'aveis\ldots). Dif\'icil
   autom\'atico; op\c{c}\~oes: verifica\c{c}\~ao manual (\textbf{nosso
@@ -346,18 +346,34 @@ precis\~ao menor = o modelo super-inclui participantes e locais},
 corrigido pela valida\c{c}\~ao humana. Essa assimetria \'e o achado
 mais interessante. Macro abaixo de micro tamb\'em reflete tipos raros.
 
-\textbf{Syntactic accuracy.} RDF v\'alido; \textbf{mas SHACL n\~ao
-conforme} no ouro atual (viola\c{c}\~oes residuais; 52 not\'icias sem
-data v\'alida; campos de origem/nome em papel/not\'icia/pessoa; status;
-cargo). A propor\c{c}\~ao inv\'alidos/total \'e \textbf{implement\'avel}
-mas \textbf{n\~ao reportada como n\'umero aqui sem confirma\c{c}\~ao};
-hoje s\'o conformidade + contagens. \emph{Stop-and-ask antes de afirmar
-ou implementar nova m\'etrica.}
+\textbf{Syntactic accuracy (implementada).} Medida simples da refer\^encia:
+propor\c{c}\~ao de \textbf{valores inv\'alidos sobre o total por
+propriedade}; um valor inv\'alido \'e incompat\'ivel com o range/tipo
+ou malformado. \textbf{Faltante n\~ao conta como inv\'alido}
+(faltante \'e completude, \`a parte). \textbf{Ouro-52: syntactic
+accuracy 1,000} (0 inv\'alidos sobre os valores presentes, regras j\'a
+da ontologia + formas simples). \textbf{teste2-70: 0,998}. RDF v\'alido;
+\textbf{mas SHACL n\~ao conforme} (separado: inclui faltante e estrutura;
+n\~ao \'e a mesma medida; 505 no ouro-52). \textbf{Completude:}
+no ouro-52, \emph{temURL}/\emph{temTitulo}/\emph{temDataPublicacao}
+n\~ao s\~ao emitidos; not\'icia s\'o tem \emph{mencaoOriginal} +
+\emph{nomeNormalizado}; 52 not\'icias sem data v\'alida. Recomput\'avel.
 
-\textbf{Semantic accuracy.} Verifica\c{c}\~ao manual (ouro) + precis\~ao
-(R\'egua A). Como o ouro \'e feito validando a sa\'ida do modelo, o
-humano \'e refer\^encia; \textbf{n\~ao h\'a re-anota\c{c}\~ao
-independente dupla ainda} (dupla anota\c{c}\~ao = quest\~ao aberta).
+\textbf{Semantic accuracy (implementada).} Refer\^encia: valor representa
+o mundo real; op\c{c}\~ao autom\'atica = \textbf{precis\~ao} do
+processo + humano/ouro. \textbf{Modelo: semantic accuracy = precis\~ao
+0,901} contra ouro humano-corrigido (R\'egua A). \textbf{Ouro:
+1,000} (humano validou; n\~ao reextra\c{c}\~ao). \textbf{teste2-70:
+N\~AO calcul\'avel} (n\~ao humano-validado). Revoca\c{c}\~ao/faltante
+\'e \emph{completude}, separado; n\~ao entra aqui. Verifica\c{c}\~ao
+manual (ouro) + precis\~ao. \textbf{n\~ao h\'a re-anota\c{c}\~ao
+independente dupla ainda} (dupla = quest\~ao aberta).
+
+\textbf{Accuracy (guarda-chuva; implementada).} Sint\'atica +
+sem\^antica (+ \emph{timeliness}, n\~ao implementada; a refer\^encia
+lista 3 dimens\~oes; voc\^e pediu 3). \textbf{Sem n\'umero \'unico
+de accuracy inventado}; reportamos sint\'atica e sem\^antica. (N\~ao
+usamos Jaccard.)
 
 \textbf{Ressalvas honestas (n\~ao inventar).}
 (1) doc 823 conclu\'ido com vereditos incompletos (17 sem veredito);
@@ -389,8 +405,8 @@ s\'olido em \textbf{entidades}; gargalo = \textbf{sem\^antica de
 rela\c{c}\~oes}, mitigado por valida\c{c}\~ao humana, prompt endurecido
 e R\'egua A. Hip\'otese parcialmente sustentada; n\'umeros podem mudar.
 \textbf{Accuracy sint\'atica} + \textbf{sem\^antica} aplic\'aveis;
-\textbf{n\~ao} Jaccard; sem\^antica totalmente autom\'atica e timeliness
-n\~ao implementadas.
+\textbf{n\~ao} Jaccard; as tr\^es accuracies implementadas e medidas;
+sem\^antica totalmente autom\'atica e timeliness n\~ao implementadas.
 
 % --------------------------------------------------------------------
 \section*{Trabalhos Futuros}\label{sec:futuro}
