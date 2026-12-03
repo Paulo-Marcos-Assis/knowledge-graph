@@ -1,0 +1,26 @@
+# nada de artigo/paper nem escrita de artigo no repositório
+
+# fontes e saídas do artigo
+main.tex
+main.pdf
+main.aux
+main.bbl
+main.blg
+main.log
+ARTIGO_FINAL_overleaf.zip
+README_ARTIGO_FINAL.md
+
+# pacote SBC / template LaTeX
+sbc-template.sty
+sbc-template.tex
+sbc.bst
+caption2.sty
+template_sbc/
+trabalhos_relacionados/
+
+# artefatos LaTeX e PDFs
+*.aux
+*.bbl
+*.blg
+*.log
+*.pdf
