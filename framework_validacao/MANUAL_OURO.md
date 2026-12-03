@@ -19,7 +19,7 @@ o que o modelo acertou, o que inventou e o que omitiu — separado por tipo de n
 ## 2. O que a validação NÃO é
 
 - Não é reescrever a notícia nem "corrigir no texto".
-- Não é clicar aleatoriamente para "passar logo" — cada clique é um laudo e alimentará as métricas do artigo.
+- Não é clicar aleatoriamente para "passar logo" — cada clique é um laudo e alimentará as métricas de validação.
 - Não é revisar a ontologia `fr:` nem o `shapes.ttl` — a ontologia está **fixa** e as decisões de escopo estão registradas em `PLAN.md` (§5, decisão 23) e em `HISTORICO.md`.
 
 ## 3. O que você pode fazer em cada elemento
