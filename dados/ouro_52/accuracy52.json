@@ -1,7 +1,7 @@
 {
- "definition": "Accuracy=guarda-chuva; syntactic=1-invalid/total por propriedade; semantic=PRECISAO vs ouro humano (Régua A) + humano/gold; sem ouro humano=>nao calculavel; timeliness NAO implementada; NAO Jaccard; sem fórmula inventada p/ combinar; NOTHING invented.",
+ "definition": "Accuracy=guarda-chuva; syntactic=1-invalid/total por propriedade; semantic=PRECISAO vs ouro humano (Régua A) + humano/gold; sem ouro humano=>nao calculavel; timeliness NAO implementada; sem fórmula inventada p/ combinar; NOTHING invented.",
  "syntactic_accuracy": {
-  "definition": "syntactic_accuracy(property)=1-invalid_values/total_values; overall=1-total_invalid/total_total; invalid!=missing (missing=completeness); rules only from ontology + simple well-formedness; NOTHING invented; NOT semantic accuracy; NOT Jaccard.",
+  "definition": "syntactic_accuracy(property)=1-invalid_values/total_values; overall=1-total_invalid/total_total; invalid!=missing (missing=completeness); rules only from ontology + simple well-formedness; NOTHING invented; NOT semantic accuracy; NOT .",
   "rdflib_parseable": true,
   "total_triples": 2494,
   "overall": {
@@ -124,7 +124,7 @@
   "note": "P itself already measures semantic accuracy here; not a second invented number. P=semantic accuracy(model vs human gold). recall/F1 separate."
  },
  "accuracy": {
-  "definition": "Accuracy=guarda-chuva; syntactic=1-invalid/total por propriedade; semantic=PRECISAO vs ouro humano (Régua A) + humano/gold; sem ouro humano=>nao calculavel; timeliness NAO implementada; NAO Jaccard; sem fórmula inventada p/ combinar; NOTHING invented.",
+  "definition": "Accuracy=guarda-chuva; syntactic=1-invalid/total por propriedade; semantic=PRECISAO vs ouro humano (Régua A) + humano/gold; sem ouro humano=>nao calculavel; timeliness NAO implementada; sem fórmula inventada p/ combinar; NOTHING invented.",
   "syntactic_accuracy_overall": 1.0,
   "semantic_accuracy_model": 0.9013,
   "semantic_accuracy_gold": 1.0,
@@ -132,7 +132,7 @@
   "timeliness": "not implemented",
   "note_accuracy": "Accuracy guarda-chuva = syntactic + semantic (+timeliness); reportamos os dois; sem numero unico inventado."
  },
- "p_r_f1_unchanged_no_jaccard": {
+ "p_r_f1": {
   "micro": {
    "precision": 0.9013,
    "recall": 0.9813,
@@ -140,6 +140,6 @@
   },
   "macro_f1": 0.7096,
   "docs": 52,
-  "note": "P/R/F1 mantidos; semantic accuracy=P; sem Jaccard."
+  "note": "P/R/F1 mantidos; semantic accuracy=P; "
  }
 }

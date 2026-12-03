@@ -18,7 +18,7 @@ NÃO conta "faltante" (missing) como inválido — faltante é *completeness* (o
 dimensão da referência). Sem valores no total => accuracy não calculada (null).
 
 NÃO calcula semantic accuracy (é humano/gold + precisão; ver metricas_kg.py).
-NÃO usa Jaccard. NÃO inventa número.
+NÃO inventa número.
 
 Uso:
   python3 validacao/syntactic_accuracy.py --turtle validacao/grafo_ouro.ttl
@@ -178,7 +178,7 @@ def analyze(ttl_text: str, ontologia_path=ONTOLOGIA, shacl=False, shapes_path=SH
         }
 
     out = {
-        "definition": "syntactic_accuracy(property)=1-invalid_values/total_values; overall=1-total_invalid/total_total; invalid!=missing (missing=completeness); rules only from ontology + simple well-formedness; NOTHING invented; NOT semantic accuracy; NOT Jaccard.",
+        "definition": "syntactic_accuracy(property)=1-invalid_values/total_values; overall=1-total_invalid/total_total; invalid!=missing (missing=completeness); rules only from ontology + simple well-formedness; NOTHING invented; NOT semantic accuracy; NOT .",
         "rdflib_parseable": True,
         "total_triples": len(g),
         "overall": {"total_values": T, "invalid_values": I,

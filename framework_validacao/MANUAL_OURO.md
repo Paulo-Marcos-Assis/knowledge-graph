@@ -14,12 +14,12 @@ Não é um conjunto de cópias nem de texto reescrito — é a sua avaliação, 
 
 Depois do ouro fechado, o trabalho calcula sobre ele (com a sua anotação como referência):
 o que o modelo acertou, o que inventou e o que omitiu — separado por tipo de nó e de aresta
-(P/R/F1/Jaccard, micro/macro). As métricas só consomem documentos com `done=true`.
+(P/R/F1, micro/macro). As métricas só consomem documentos com `done=true`.
 
 ## 2. O que a validação NÃO é
 
 - Não é reescrever a notícia nem "corrigir no texto".
-- Não é clicar aleatoriamente para "passar logo" — cada clique é um laudo e alimentará as métricas de validação.
+- Não é clicar aleatoriamente para "passar logo" — cada clique é um laudo e alimentará as métricas do artigo.
 - Não é revisar a ontologia `fr:` nem o `shapes.ttl` — a ontologia está **fixa** e as decisões de escopo estão registradas em `PLAN.md` (§5, decisão 23) e em `HISTORICO.md`.
 
 ## 3. O que você pode fazer em cada elemento
@@ -111,7 +111,7 @@ As métricas continuam lendo `anotacoes_kg_val.json`; a decisão A é aplicada n
 
 A mesma anotação alimenta **dois produtos com propósitos diferentes**, agora com regra definida para cada um:
 
-1. **Métricas limpas da extração do modelo** — P/R/F1/Jaccard por tipo de tripla e comparação entre extratores. Vale a **Régua A**: o modelo não leva ponto pela correção feita pelo humano.
+1. **Métricas limpas da extração do modelo** — P/R/F1 por tipo de tripla e comparação entre extratores. Vale a **Régua A**: o modelo não leva ponto pela correção feita pelo humano.
 2. **Triplas ouro validadas por humano** — grafo RDF para publicação do dataset e etapas futuras (linkage/cross-referencing de entidades, expansão de relações, consultas SPARQL e reuso como gold). Vale a decisão: **a versão corrigida pelo humano é a que o Turtle afirma**.
 
 > **In one sentence: the model gets no credit for human repairs, but the published gold graph should contain the repaired truth.**

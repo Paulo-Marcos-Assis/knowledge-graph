@@ -1,5 +1,5 @@
 {
- "definition": "syntactic_accuracy(property)=1-invalid_values/total_values; overall=1-total_invalid/total_total; invalid!=missing (missing=completeness); rules only from ontology + simple well-formedness; NOTHING invented; NOT semantic accuracy; NOT Jaccard.",
+ "definition": "syntactic_accuracy(property)=1-invalid_values/total_values; overall=1-total_invalid/total_total; invalid!=missing (missing=completeness); rules only from ontology + simple well-formedness; NOTHING invented; NOT semantic accuracy",
  "rdflib_parseable": true,
  "total_triples": 5312,
  "overall": {

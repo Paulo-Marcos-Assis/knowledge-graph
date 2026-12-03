@@ -886,12 +886,12 @@ async function loadMetricas() {
     (m.pendentes_itens ? ` · ${m.pendentes_itens} itens ainda pendentes` : "");
 
   let html = `<div class="m-card"><h3>Por atributo</h3><table class="m">
-    <thead><tr><th>Atributo</th><th>TP</th><th>FP</th><th>FN</th><th>Precisão</th><th>Recall</th><th>F1</th><th>Acurácia (Jaccard)</th><th>Docs exatos</th></tr></thead><tbody>`;
+    <thead><tr><th>Atributo</th><th>TP</th><th>FP</th><th>FN</th><th>Precisão</th><th>Recall</th><th>F1</th><th>Docs exatos</th></tr></thead><tbody>`;
   for (const a of ATTRS) {
     const x = m.por_atributo[a];
     html += `<tr><td>${x.label}</td><td>${x.tp}</td><td>${x.fp}</td><td>${x.fn}</td>
       <td>${pct(x.precisao)}</td><td>${pct(x.recall)}</td><td><b>${pct(x.f1)}</b></td>
-      <td>${pct(x.acuracia_jaccard)}</td><td>${pct(x.acuracia_doc_exato)}</td></tr>`;
+      <td>${pct(x.acuracia_doc_exato)}</td></tr>`;
   }
   html += `</tbody></table></div>`;
 
@@ -899,7 +899,7 @@ async function loadMetricas() {
     <thead><tr><th>Média</th><th>Precisão</th><th>Recall</th><th>F1</th></tr></thead><tbody>
     <tr><td>MICRO (soma TP/FP/FN)</td><td>${pct(m.micro.precisao)}</td><td>${pct(m.micro.recall)}</td><td><b>${pct(m.micro.f1)}</b></td></tr>
     <tr><td>MACRO (média dos atributos)</td><td>${pct(m.macro.precisao)}</td><td>${pct(m.macro.recall)}</td><td><b>${pct(m.macro.f1)}</b></td></tr>
-    <tr class="total"><td>Acurácia global (Jaccard micro)</td><td colspan="3">${pct(m.micro.acuracia_jaccard)}</td></tr>
+    
     </tbody></table></div>`;
 
   html += `<div class="m-card"><h3>Erros (amostra)</h3><div class="err-cols">`;

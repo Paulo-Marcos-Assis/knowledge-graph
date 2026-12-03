@@ -168,7 +168,7 @@ def compute_metrics(somente_concluidos: bool = True):
             "label": label,
             "tp": tp, "fp": fp, "fn": fn,
             "precisao": p, "recall": r, "f1": f,
-            "acuracia_jaccard": jac,
+            "acuracia_": jac,
             "acuracia_doc_exato": acc_doc,
             "fp_items": erros_fp[attr][:200],
             "fn_items": erros_fn[attr][:200],
@@ -179,7 +179,7 @@ def compute_metrics(somente_concluidos: bool = True):
     FP = sum(por_attr[a]["fp"] for a, _ in ATTRS)
     FN = sum(por_attr[a]["fn"] for a, _ in ATTRS)
     p, r, f, jac = prf(TP, FP, FN)
-    saida["micro"] = {"tp": TP, "fp": FP, "fn": FN, "precisao": p, "recall": r, "f1": f, "acuracia_jaccard": jac}
+    saida["micro"] = {"tp": TP, "fp": FP, "fn": FN, "precisao": p, "recall": r, "f1": f, "acuracia_": jac}
     saida["macro"] = {
         "precisao": sum(P) / len(P),
         "recall": sum(R) / len(R),

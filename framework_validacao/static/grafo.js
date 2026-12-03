@@ -763,22 +763,22 @@ async function loadMetricasGrafo() {
 
   const rows = Object.values(m.por_elemento);
   const row = (a) => `<tr><td>${escg(a.label)}</td><td>${a.tp}</td><td>${a.fp}</td><td>${a.fn}</td>
-    <td>${pct(a.precisao)}</td><td>${pct(a.recall)}</td><td><b>${pct(a.f1)}</b></td><td>${pct(a.acuracia_jaccard)}</td></tr>`;
+    <td>${pct(a.precisao)}</td><td>${pct(a.recall)}</td><td><b>${pct(a.f1)}</b></td></tr>`;
   const nodesHtml = rows.filter((a) => a.kind === "nó").map(row).join("");
   const edgesHtml = rows.filter((a) => a.kind === "aresta").map(row).join("");
 
   out.innerHTML = `
     <div class="m-card"><h3>Por tipo de nó</h3><table class="m">
-      <thead><tr><th>Tipo</th><th>TP</th><th>FP</th><th>FN</th><th>Precisão</th><th>Recall</th><th>F1</th><th>Jaccard</th></tr></thead>
+      <thead><tr><th>Tipo</th><th>TP</th><th>FP</th><th>FN</th><th>Precisão</th><th>Recall</th><th>F1</th></tr></thead>
       <tbody>${nodesHtml}</tbody></table></div>
     <div class="m-card"><h3>Por tipo de aresta</h3><table class="m">
-      <thead><tr><th>Relação</th><th>TP</th><th>FP</th><th>FN</th><th>Precisão</th><th>Recall</th><th>F1</th><th>Jaccard</th></tr></thead>
+      <thead><tr><th>Relação</th><th>TP</th><th>FP</th><th>FN</th><th>Precisão</th><th>Recall</th><th>F1</th></tr></thead>
       <tbody>${edgesHtml}</tbody></table></div>
     <div class="m-card"><h3>Geral</h3><table class="m">
       <thead><tr><th>Média</th><th>Precisão</th><th>Recall</th><th>F1</th></tr></thead><tbody>
       <tr><td>MICRO (soma TP/FP/FN)</td><td>${pct(m.micro.precisao)}</td><td>${pct(m.micro.recall)}</td><td><b>${pct(m.micro.f1)}</b></td></tr>
       <tr><td>MACRO (média dos tipos)</td><td>${pct(m.macro.precisao)}</td><td>${pct(m.macro.recall)}</td><td><b>${pct(m.macro.f1)}</b></td></tr>
-      <tr class="total"><td>Jaccard micro</td><td colspan="3">${pct(m.micro.acuracia_jaccard)}</td></tr>
+      <tr class="total"><td> micro</td><td colspan="3">${pct(m.micro.acuracia_)}</td></tr>
       </tbody></table></div>
     <p class="counter" style="padding:0 4px">Ares “menciona/relataFraude” auto-geradas não entram na métrica. Itens FN adicionados por você contam como FN. Derivado de grafo flat — valide os docs concluídos para números reais.</p>`;
 }

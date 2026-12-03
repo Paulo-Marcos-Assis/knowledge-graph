@@ -362,5 +362,5 @@
   "recall": 0.7399419889494905,
   "f1": 0.7096140835050964
  },
- "_nota": "Jaccard removido; nao usado; P/R/F1 + accuracy; computado por metricas_kg; sem inventar."
+ "_nota": " removido; nao usado; P/R/F1 + accuracy; computado por metricas_kg; sem inventar."
 }

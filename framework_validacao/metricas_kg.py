@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Métricas do grafo KG (TP/FP/FN/P/R/F1/Jaccard) por classe de nó e tipo de aresta.
+"""Métricas do grafo KG (TP/FP/FN/P/R/F1) por classe de nó e tipo de aresta.
 
 Espelha validacao/metricas.py, mas opera sobre grafo_base.json (gerado do
 cargas flat) + anotacoes_kg.json (veredictos humanos no grafo).
@@ -136,7 +136,7 @@ def compute_metrics(somente_concluidos: bool = True, base_path=None, anot_path=N
             "label": LABEL.get(b, b),
             "kind": "aresta" if b in EDGE_BUCKETS else "nó",
             "tp": s["tp"], "fp": s["fp"], "fn": s["fn"],
-            "precisao": p, "recall": r, "f1": f, "acuracia_jaccard": jac,
+            "precisao": p, "recall": r, "f1": f,
             "fp_items": s["_items_fp"][:200],
             "fn_items": s["_items_fn"][:200],
         }
@@ -155,19 +155,19 @@ def compute_metrics(somente_concluidos: bool = True, base_path=None, anot_path=N
         "docs_excluidos": excluidos_skipped,
         "pendentes_itens": pendentes_total,
         "por_elemento": por_out,
-        "micro": {"tp": TP, "fp": FP, "fn": FN, "precisao": p, "recall": r, "f1": f, "acuracia_jaccard": jac},
+        "micro": {"tp": TP, "fp": FP, "fn": FN, "precisao": p, "recall": r, "f1": f},
         "macro": {"precisao": sum(P) / len(P), "recall": sum(R) / len(R), "f1": sum(F) / len(F)},
     }
 
 
 def _fmt(m):
     print(f"Docs avaliados: {m['docs_avaliados']}/{m['docs_totais']} (excluídos do escopo: {m.get('docs_excluidos', 0)}; pendentes: {m['pendentes_itens']})")
-    print(f"{'Elemento':18s} {'tp':>3} {'fp':>3} {'fn':>3}  {'P':>5} {'R':>5} {'F1':>5} {'Jaccard':>7}")
+    print(f"{'Elemento':18s} {'tp':>3} {'fp':>3} {'fn':>3}  {'P':>5} {'R':>5} {'F1':>5}")
     for b, a in m["por_elemento"].items():
         print(f"{a['label']:18s} {a['tp']:3d} {a['fp']:3d} {a['fn']:3d}  "
-              f"{a['precisao']:.3f} {a['recall']:.3f} {a['f1']:.3f} {a['acuracia_jaccard']:.3f}")
+              f"{a['precisao']:.3f} {a['recall']:.3f} {a['f1']:.3f}")
     mic = m["micro"]
-    print(f"MICRO              P={mic['precisao']:.3f} R={mic['recall']:.3f} F1={mic['f1']:.3f} J={mic['acuracia_jaccard']:.3f}")
+    print(f"MICRO              P={mic['precisao']:.3f} R={mic['recall']:.3f} F1={mic['f1']:.3f}")
     print(f"MACRO              F1={m['macro']['f1']:.3f}")
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Accuracy; Syntactic accuracy; Semantic accuracy (referência livro.txt) — simples.
 
-Sem inventar. NÃO usa Jaccard. Reusa syntactic_accuracy + metricas_kg.
+Sem inventar. Reusa syntactic_accuracy + metricas_kg.
 
 - Syntactic accuracy (ver syntactic_accuracy.py): 1 - invalid_values/total_values por
   propriedade; invalid != missing (missing=completeness). SHACL conforms reportado à parte.
@@ -33,7 +33,7 @@ import metricas_kg  # noqa
 
 OUT_DEF = ("Accuracy=guarda-chuva; syntactic=1-invalid/total por propriedade; "
            "semantic=PRECISAO vs ouro humano (Régua A) + humano/gold; sem ouro humano=>nao calculavel; "
-           "timeliness NAO implementada; NAO Jaccard; sem fórmula inventada p/ combinar; NOTHING invented.")
+           "timeliness NAO implementada; sem fórmula inventada p/ combinar; NOTHING invented.")
 
 
 def run(base_path, anot_path, ouro_turtle, shacl=False, excl=None):
@@ -69,11 +69,11 @@ def run(base_path, anot_path, ouro_turtle, shacl=False, excl=None):
             "syntactic_accuracy": synt,
             "semantic_accuracy": semantic,
             "accuracy": accuracy,
-            "p_r_f1_unchanged_no_jaccard": {"micro": {"precision": round(mic["precisao"],4),
+            "p_r_f1": {"micro": {"precision": round(mic["precisao"],4),
                                                       "recall": round(mic["recall"],4),
                                                       "f1": round(mic["f1"],4)},
                                             "macro_f1": round(m["macro"]["f1"],4),
-                                            "docs": m["docs_avaliados"], "note": "P/R/F1 mantidos; semantic accuracy=P; sem Jaccard."}}
+                                            "docs": m["docs_avaliados"], "note": "P/R/F1 mantidos; semantic accuracy=P; "}}
 
 
 def main():
@@ -93,7 +93,7 @@ def main():
     print("SEMANTIC accuracy (model precision vs human gold):", res["accuracy"]["semantic_accuracy_model"])
     print("SEMANTIC accuracy (gold human-verified):", res["accuracy"]["semantic_accuracy_gold"])
     print("ACCURACY combined number:", res["accuracy"]["accuracy_total_combined_number"], "(nao inventado)")
-    print("P/R/F1 (sem Jaccard):", res["p_r_f1_unchanged_no_jaccard"]["micro"])
+    print("P/R/F1:", res["p_r_f1"]["micro"])
     if res.get("syntactic_accuracy", {}).get("shacl"):
         print("SHACL conforms:", res["syntactic_accuracy"]["shacl"].get("conforms"),
               "violations:", res["syntactic_accuracy"]["shacl"].get("violations"))
