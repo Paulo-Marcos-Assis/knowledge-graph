@@ -14,7 +14,7 @@ comportamento, montada a partir de:
   - código atual, removendo o que veio depois: `Title:` (19/11), regra de
     operação só em `fr:trechoOrigem` (19/11) e 10a-10e (25/11).
 Prompt completo em `kg_outputs/val_qwen38.prompt-2026-11-18_reconstruido.txt`.
-Modelo padrão = `3.8:27b` (o das 56 extrações originais).
+Modelo padrão = `qwen3.8:27b` (o das 56 extrações originais).
 
 Uso:
     python3 scripts/extractor_kg_1118.py --self-test
@@ -370,7 +370,7 @@ def benchmark_one(article: str, model: str, base_url: str, doc: dict | None = No
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", help="split JSON (limite com --limit)")
-    ap.add_argument("--model", default="3.8:27b",
+    ap.add_argument("--model", default="qwen3.8:27b",
                     help="default = modelo das 56 extrações de 18-19/11 (fidelidade da versão 18/11)")
     ap.add_argument("--base-url", default="https://ollama.ceos.ufsc.br")
     ap.add_argument("--limit", type=int, default=0, help="0 = todos os docs do split")
