@@ -1,0 +1,174 @@
+% ====================================================================
+% ARTIGO T — formato SBC, pt-BR, linguagem simples.
+% SEM formalismos matematicos nem de computacao; sem nomes de arquivo;
+% negrito so em titulos/subtitulos. Sem Jaccard. Sem inventar.
+% ====================================================================
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\sloppy
+\linespread{0.97}
+\setlength{\parskip}{0pt}
+
+\title{Extra\c{c}\~ao de entidades e rela\c{c}\~oes a partir de not\'icias de fraude para Grafos de Conhecimento}
+
+\author{Paulo Marcos de Assis \inst{1}}
+
+\address{Disciplina INE410160 -- Grafos de Conhecimento\\
+         Universidade Federal de Santa Catarina (UFSC)
+         \email{paulo.marcos@ufsc.br}}
+
+\begin{document}
+\maketitle
+
+\begin{resumo}
+Extra\c{c}\~ao autom\'atica de um grafo de conhecimento --- entidades, rela\c{c}\~oes e proveni\^encia --- a partir de not\'icias brasileiras sobre fraudes corporativas em geral, usando um modelo de linguagem grande (LLM) guiado por uma ontologia, com valida\c{c}\~ao humana em editor visual de grafo e avalia\c{c}\~ao por precis\~ao, revoca\c{c}\~ao e F1. O recorte n\~ao se restringe a fraudes de licita\c{c}\~ao: \'e relacional e empresarial --- empresa, pessoa, s\'ocio e \'org\~ao p\'ublico e suas rela\c{c}\~oes m\'utuas --- e cobre tamb\'em fraude banc\'aria, sonega\c{c}\~ao, cartel e corrup\c{c}\~ao. Hip\'otese de trabalho: um LLM ancorado numa ontologia pequena, com exemplos e inje\c{c}\~ao de proveni\^encia, produz triplas RDF \'uteis para um grafo de dom\'inio, e o gargalo de qualidade concentra-se em rela\c{c}\~oes sem\^anticas, especialmente quem realmente participa da fraude, e n\~ao em entidades. De uma base de 82 documentos, 30 foram exclu\'idos por n\~ao tratarem de fraude empresarial no escopo, restando 52. Sobre o conjunto-ouro humano de 52 documentos, obt\'em-se precis\~ao 0{,}901, revoca\c{c}\~ao 0{,}981 e F1 0{,}940 em n\'ivel micro, e F1 0{,}710 em n\'ivel macro. Tamb\'em se aplicam as no\c{c}\~oes de acur\'acia sint\'atica e sem\^antica. O conjunto-ouro validado, um segundo conjunto de teste com 70 not\'icias extra\'idas ap\'os os ajustes mas ainda n\~ao validadas por humano, a ontologia, todos os scripts e o framework de valida\c{c}\~ao s\~ao compartilhados num reposit\'orio p\'ublico.
+\end{resumo}
+
+% --------------------------------------------------------------------
+\section{Introdu\c{c}\~ao}\label{sec:intro}
+
+O volume de not\'icias brasileiras sobre fraudes corporativas torna a leitura manual e a constru\c{c}\~ao manual de bases invi\'aveis em escala. O problema tratado \'e a extra\c{c}\~ao de conhecimento estruturado dessas not\'icias, envolvendo empresas, pessoas f\'isicas e jur\'idicas, s\'ocios e \'org\~aos p\'ublicos, com suas rela\c{c}\~oes m\'utuas --- participa\c{c}\~ao, sociedade, atua\c{c}\~ao funcional, v\'inculo com ente p\'ublico --- de modo a produzir um grafo consult\'avel que responda quem, qual empresa, qual \'org\~ao, quando e como se relacionam. Fraudes de licita\c{c}\~ao s\~ao um subconjunto natural, n\~ao o limite do escopo.
+
+A literatura recente sistematiza a gera\c{c}\~ao autom\'atica de grafos de conhecimento a partir de texto. Regino et al.~\cite{regino2025slr} revisam 150 estudos e prop\~oem uma taxonomia; o tutorial do SBBD~\cite{regino2024tutorial} mostra a viabilidade de instruir modelos de linguagem com exemplos. Este trabalho se insere na linha de texto-para-KG com LLM guiada por ontologia: a partir de texto, geram-se triplas RDF para construir grafos, sempre relacionado ao tema das fraudes empresariais em not\'icias em portugu\^es.
+
+A abordagem combina uma ontologia pr\'e-estabelecida, extra\c{c}\~ao por LLM com exemplos, checagem autom\'atica da sa\'ida, valida\c{c}\~ao humana em grafo visual e anota\c{c}\~ao de ouro como padr\~ao-ouro. A hip\'otese \'e que um LLM ancorado numa ontologia pequena, com exemplos e proveni\^encia, produz triplas \'uteis o suficiente para um grafo de dom\'inio, e que o gargalo real de qualidade est\'a em sem\^antica de rela\c{c}\~oes, n\~ao em entidades.
+
+As contribui\c{c}\~oes s\~ao: uma ontologia unificada de fraude empresarial e checagem de formas; um pipeline reprodut\'ivel de texto-para-KG, com prompt, exemplos, proveni\^encia determin\'istica, normaliza\c{c}\~ao de nomes e identificadores est\'aveis; um framework de valida\c{c}\~ao humana em grafo; um conjunto-ouro validado por humano, publicado em reposit\'orio; um segundo conjunto de teste com 70 not\'icias extra\'idas com o script melhorado, ainda n\~ao validado por humano e aberto \`a valida\c{c}\~ao; e todos os scripts para reprodutibilidade. N\~ao se aborda aqui a resolu\c{c}\~ao de entidades, que fica como trabalho futuro.
+
+% --------------------------------------------------------------------
+\section{Fundamentos}\label{sec:fund}
+
+Um grafo de conhecimento \'e um grafo de fatos ligados; n\'os s\~ao entidades e arestas s\~ao rela\c{c}\~oes. Aqui cada fato \'e uma tripla assunto/rela\c{c}\~ao/objeto, e a representa\c{c}\~ao de sa\'ida \'e RDF em Turtle, com identificadores est\'aveis e proveni\^encia. Por exemplo, um fato simples tem a forma ``X participa da fraude F''.
+
+A ontologia descreve, de forma simples, que tipos de coisas existem no dom\'inio e que rela\c{c}\~oes podem existir entre elas. A ontologia oficial \'e pequena e fixa: classes como Pessoa, Empresa, \'Org\~ao P\'ublico, Munic\'ipio ou Localidade, Licita\c{c}\~ao, Fraude, Not\'icia, Papel, Portal, tipo de fraude e status processual; rela\c{c}\~oes como envolve pessoa, envolve empresa, envolve \'org\~ao, ocorre em, tipo de fraude, atuou como, relacionada com, s\'ocio de, menciona, relata fraude e status da pessoa. H\'a listas controladas para tipo de fraude e para status; Munic\'ipio \'e uma Localidade; n\~ao se inventam classes nem rela\c{c}\~oes.
+
+Uma forma de checagem autom\'atica, separada da verdade no mundo, \'e a valida\c{c}\~ao de formas. Regras simples verificam campos obrigat\'orios, tipos, vocabul\'ario permitido, proveni\^encia e cardinalidade. Situa\c{c}\~ao honesta: o texto RDF \'e sintaticamente v\'alido, mas o conjunto-ouro exportado ainda n\~ao passa em todas as regras de forma; h\'a viola\c{c}\~oes residuais, e a documenta\c{c}\~ao interna que diz ``conforme'' \'e mais forte do que o medido. N\~ao se confunde conformidade de forma com acur\'acia sem\^antica.
+
+A gera\c{c}\~ao de triplas RDF a partir de texto para construir grafos \'e o n\'ucleo; Regino et al.~\cite{regino2025slr} \'e a refer\^encia-\^ancora. Nossa inst\^ancia \'e not\'icia em portugu\^es de fraude empresarial para triplas de dom\'inio. As lacunas apontadas pela revis\~ao que motivam o trabalho s\~ao predomin\^ancia de ingl\^es, ontologia fixa e liga\c{c}\~ao externa, deixada como trabalho futuro.
+
+Por exig\^encia de LGPD e presun\c{c}\~ao de inoc\^encia, o status da pessoa \'e obrigat\'orio com valor padr\~ao ``n\~ao informado''; nenhum status --- condenado, denunciado, investigado --- sem base na not\'icia.
+
+\subsection{Accuracy, accur\'acia sint\'atica e accur\'acia sem\^antica}\label{sec:accuracy}
+
+Seguindo a refer\^encia sobre qualidade, accuracy \'e o quanto entidades e rela\c{c}\~oes representam corretamente a realidade, e se divide em accur\'acia sint\'atica e accur\'acia sem\^antica, com uma terceira dimens\~ao, atualidade, que n\~ao implementamos. Accur\'acia sint\'atica \'e o quanto os dados respeitam regras de forma --- tipo de valor certo, valor bem formado ---, e a medida simples \'e a propor\c{c}\~ao de valores inv\'alidos sobre o total por propriedade; um valor inv\'alido \'e incompat\'ivel com o range ou malformado, e valor faltante conta como completude, \`a parte. \'E verific\'avel automaticamente e est\'a implementada. Accur\'acia sem\^antica \'e o quanto os valores representam o mundo real; op\c{c}\~oes s\~ao verifica\c{c}\~ao manual --- nosso ouro --- ou precis\~ao contra o conjunto-ouro; est\'a implementada e operacionalizada como precis\~ao. N\~ao se inventa n\'umero \'unico de accuracy total. N\~ao se usa medida de sobreposi\c{c}\~ao de conjuntos.
+
+% --------------------------------------------------------------------
+\section{Trabalhos Relacionados}\label{sec:relacionados}
+
+% secao completa preservada e movida (a secao e gerada no arquivo incluido)
+\input{trabalhos_relacionados/trabalhos_relacionados}
+
+% --------------------------------------------------------------------
+\section{Proposta}\label{sec:proposta}
+
+\subsection{Ontologia}
+A ontologia \'e uma base pequena e fixa, que n\~ao se expande automaticamente. Como exemplo de triplas reais, numa not\'icia sobre um caso de fraude em licita\c{c}\~ao em Irani tem-se: a fraude envolve empresa; a fraude ocorre em Irani; o tipo da fraude \'e cartel ou conluio; a fraude envolve pessoa. As decis\~oes de modelagem s\~ao: envolve pessoa significa participa\c{c}\~ao no evento, n\~ao testemunha, v\'itima, porta-voz ou regulador, e a periferia institucional fica de fora; o nome de opera\c{c}\~ao ou de caso nunca vira identidade da fraude, s\'o aparece na origem citada; ocorre em indica local do evento, n\~ao local dos mandados; empresa p\'ublica conta como empresa; nome normalizado fica em mai\'usculas, sem acentos e com sublinhados.
+
+\subsection{Pipeline}
+Um LLM com ontologia e exemplos gera as triplas; injeta-se proveni\^encia de forma determin\'istica --- endere\c{c}o, t\'itulo e data; checa-se o RDF; converte-se para grafo; usam-se identificadores est\'aveis; normalizam-se os nomes; exporta-se RDF. N\~ao se regenera a base com anota\c{c}\~oes, sen\~ao vereditos apontariam para outro elemento sem erro vis\'ivel.
+
+\subsection{Valida\c{c}\~ao humana}
+Um aplicativo com grafo permite marcar cada n\'o e aresta como correto ou incorreto, corrigir, criar faltantes, excluir por escopo, na aba de valida\c{c}\~ao de triplas extra\'idas. Adota-se uma r\'egua estrita: corre\c{c}\~ao substantiva conta como incorreto e o modelo n\~ao recebe cr\'edito pelo reparo. O conjunto-ouro \'e composto por corretos, faltantes e vers\~oes corrigidas; puros incorretos ficam fora. O protocolo \'e escrito.
+
+% --------------------------------------------------------------------
+\section{Experimentos}\label{sec:experimentos}
+
+\subsection{Corpus}
+Parte-se de um conjunto de 882 not\'icias \'unicas; nesta etapa registra-se somente a base de valida\c{c}\~ao inicial de 82 documentos.
+
+\subsection{Base de 82 documentos}
+Dos 82 documentos, 30 foram exclu\'idos por n\~ao tratarem de fraude empresarial no escopo --- por exemplo disputa pol\'itica, corrup\c{c}\~ao esportiva, disputa trabalhista, audi\^encia, periferia institucional --- e restaram 52 no escopo. Ao final n\~ao h\'a pendentes na interface, com uma ressalva sobre um documento cujo vereditos ficaram incompletos, detalhada em Resultados.
+
+\subsection{Modelo}
+Usa-se o modelo qwen3.8:27; ontologia base; prompt com exemplos; checagem RDF; valida\c{c}\~ao de formas; e proveni\^encia. Variantes de nome do mesmo modelo s\~ao tratadas como o mesmo. O hist\'orico completo de tentativas n\~ao \'e relatado; s\'o o necess\'ario para fundamentar os dados.
+
+\subsection{Os 52 documentos no escopo}
+Os 52 documentos no escopo foram processados com ontologia e prompt com exemplos, checados automaticamente e passaram por todo o processo de valida\c{c}\~ao humana.
+
+\subsection{Ajustes de prompt durante a valida\c{c}\~ao}
+A valida\c{c}\~ao humana revelou inconsist\^encias e levou a uma vers\~ao melhorada do prompt. Os ajustes efetivos, documentados e n\~ao inventados, s\~ao: incluir o t\'itulo da not\'icia; proibir nome de opera\c{c}\~ao ou caso como identidade da fraude, com opera\c{c}\~ao apenas na origem citada e identidade sendo frase literal do evento; definir escopo de inclus\~ao; excluir periferia institucional; excluir autores e investigadores como participantes; tratar \'org\~ao p\'ublico somente como instrumento, v\'itima ou contraparte; contar empresa p\'ublica como empresa; exigir nome normalizado estrito; tornar o status da pessoa obrigat\'orio, com padr\~ao n\~ao informado e sinais literais, sem inventar; tornar envolver pessoa e empresa obrigat\'orio; exigir tipo de fraude espec\'ifico; injetar proveni\^encia. Corre\c{c}\~oes tamb\'em no resto da ferramenta, como normaliza\c{c}\~ao, ordem fixa, n\~ao sobrescrever, s\'o acrescentar, r\'egua estrita e corre\c{c}\~oes de campos.
+
+\subsection{Ap\'os as corre\c{c}\~oes: novo conjunto de teste}
+Ap\'os as corre\c{c}\~oes, foi produzido um segundo conjunto de teste com o script e prompt melhorados, para permitir medir a melhora. S\~ao 70 not\'icias, todas rotuladas manualmente na origem como fraude empresarial, com empresa e pessoa citadas, extra\'idas pelo LLM e checadas automaticamente; publicadas em reposit\'orio \`a parte; ainda n\~ao validadas por humano, ou seja, extra\'idas ap\'os os ajustes e melhoras mas abertas \`a valida\c{c}\~ao. A medida de precis\~ao/revoca\c{c}\~ao/F1 sobre esse segundo conjunto fica como trabalho futuro; o que j\'a \'e mensur\'avel sem ouro humano est\'a em Resultados.
+
+% --------------------------------------------------------------------
+\section{Metodologia}\label{sec:metodologia}
+
+\subsection{Protocolo de ouro}
+O ouro \'e a decis\~ao humana elemento por elemento sobre a sa\'ida do modelo, n\~ao reescrita da not\'icia. Cada n\'o e aresta recebe correto/incorreto com justificativa; adota-se r\'egua estrita; escopo de fraude empresarial; envolver pessoa significa participa\c{c}\~ao no evento; ocorrer em significa local do evento; v\'itima, regulador e contexto n\~ao s\~ao participantes; somente entidades envolvidas entram; mencionar e relatar s\~ao estruturais e ficam fora das m\'etricas; s\'o documentos conclu\'idos contam; exclu\'idos ficam fora; pendentes s\~ao ignorados. O conjunto-ouro exportado cont\'em corretos, faltantes e vers\~oes corrigidas.
+
+\subsection{M\'etricas}
+Por tipo de n\'o e por tipo de aresta mede-se precis\~ao --- dos marcados pelo modelo, quantos estavam certos ---, revoca\c{c}\~ao --- dos que deveriam existir, quantos foram pegos --- e F1, o equil\'ibrio entre os dois, em n\'ivel micro --- conta tudo junto --- e macro --- m\'edia por tipo. Um acerto \'e elemento do modelo marcado correto; erro a mais \'e marcado incorreto; faltante \'e adicionado pelo humano. Tipos sem inst\^ancias n\~ao t\^em nota. A accur\'acia sint\'atica conta valores inv\'alidos sobre o total; a accur\'acia sem\^antica \'e humano e ouro com precis\~ao; accuracy \'e guarda-chuva, sem n\'umero \'unico inventado. N\~ao se usa medida de sobreposi\c{c}\~ao de conjuntos. L\^e-se a anota\c{c}\~ao humana.
+
+\subsection{Consultas}
+Preveem-se duas consultas demonstrativas no mesmo documento, a confirmar: not\'icias ou documentos por entidade, e reincid\^encia de uma entidade em mais de uma fraude. N\~ao se escreve aqui a sintaxe da consulta.
+
+% --------------------------------------------------------------------
+\section{Resultados}\label{sec:resultados}
+
+M\'etricas da extra\c{c}\~ao final sobre o conjunto-ouro de 52 documentos, correspondendo \`a configura\c{c}\~ao anterior \`a vers\~ao melhorada do script e prompt. Os n\'umeros s\~ao recomput\'aveis; o sistema est\'a no reposit\'orio. H\'a 856 elementos com veredito; 17 pendentes em um documento com vereditos incompletos; internamente, acertos 840, erros a mais 92, faltantes 16, sem f\'ormula.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Elemento & Precis\~ao & Revoca\c{c}\~ao & F1 \\\midrule
+Pessoa & 0{,}981 & 0{,}953 & 0{,}967 \\
+Empresa & 0{,}989 & 1{,}000 & 0{,}994 \\
+\'Org\~ao P\'ublico & 0{,}951 & 1{,}000 & 0{,}975 \\
+Munic\'ipio & 0{,}982 & 1{,}000 & 0{,}991 \\
+Fraude & 0{,}741 & 0{,}976 & 0{,}842 \\
+Papel & 0{,}990 & 0{,}980 & 0{,}985 \\
+atuou como & 0{,}990 & 0{,}980 & 0{,}985 \\
+envolve pessoa & 0{,}731 & 0{,}962 & 0{,}831 \\
+envolve empresa & 0{,}874 & 0{,}987 & 0{,}927 \\
+envolve \'org\~ao & 0{,}878 & 0{,}973 & 0{,}923 \\
+ocorre em & 0{,}735 & 1{,}000 & 0{,}847 \\
+relacionada com & 0{,}871 & 0{,}989 & 0{,}926 \\\midrule
+micro & 0{,}901 & 0{,}981 & 0{,}940 \\
+macro & --- & --- & 0{,}710 \\\bottomrule
+\end{tabular}\end{center}
+
+Tipos vazios no ouro n\~ao t\^em nota; macro ainda inclui tipos sem inst\^ancias, a confirmar; mencionar e relatar s\~ao estruturais.
+
+\subsection{Interpreta\c{c}\~ao}
+O modelo \'e excelente em entidades e bom em rela\c{c}\~oes estruturais, mas perde precis\~ao em envolver pessoa, em fraude e em localiza\c{c}\~ao. Revoca\c{c}\~ao alto com precis\~ao menor indica vi\'es claro: o modelo super-inclui participantes e locais, corrigido pela valida\c{c}\~ao humana. Essa assimetria \'e o achado mais interessante. Macro abaixo de micro tamb\'em reflete tipos raros.
+
+\subsection{Accur\'acia sint\'atica}
+Medida simples da refer\^encia: propor\c{c}\~ao de valores inv\'alidos sobre o total por propriedade; valor inv\'alido \'e incompat\'ivel com o range ou malformado; faltante n\~ao conta como inv\'alido, pois \'e completude, \`a parte; regras s\'o as da ontologia mais formas simples; nada inventado. No conjunto-ouro, accur\'acia sint\'atica 1{,}000, sem valores inv\'alidos sobre os valores presentes. No segundo conjunto, 0{,}998. O RDF \'e v\'alido, mas a valida\c{c}\~ao de formas n\~ao conforma, separadamente, pois inclui faltante e estrutura. Completude \'a parte: no conjunto-ouro, endere\c{c}o, t\'itulo e data n\~ao s\~ao emitidos; not\'icia s\'o tem men\c{c}\~ao original e nome normalizado; 52 not\'icias sem data v\'alida. Recomput\'avel.
+
+\subsection{Accur\'acia sem\^antica}
+Refer\^encia: valor representa o mundo real; op\c{c}\~ao autom\'atica \'e precis\~ao do processo com humano e ouro. Modelo: accur\'acia sem\^antica \'e precis\~ao 0{,}901 contra ouro humano-corrigido, com r\'egua estrita. Ouro: 1{,}000, pois humano validou e n\~ao \'e reextra\c{c}\~ao. Segundo conjunto com 70 not\'icias: n\~ao calcul\'avel, pois n\~ao \'e humano-validado. Revoca\c{c}\~ao e faltante s\~ao completude, separados. Verifica\c{c}\~ao manual e precis\~ao. N\~ao h\'a re-anota\c{c}\~ao independente dupla ainda.
+
+\subsection{Accuracy}
+Guarda-chuva: accur\'acia sint\'atica mais accur\'acia sem\^antica, e ainda atualidade, n\~ao implementada; a refer\^encia lista tr\^es dimens\~oes e aqui se usam duas. Sem n\'umero \'unico inventado.
+
+\subsection{Ressalvas honestas}
+N\~ao se inventa nada. Um documento aparece conclu\'ido com vereditos incompletos, contabilizando 17 pendentes; tipo de fraude \'e atributo no n\'o, mas na ontologia \'e rela\c{c}\~ao; not\'icias sem data v\'alida; valida\c{c}\~ao de formas n\~ao conforma apesar da documenta\c{c}\~ao interna dizer ``conforme''; sem comparativo pareado num\'erico; sem re-anota\c{c}\~ao dupla. 
+
+\subsection{Segundo conjunto}
+O segundo conjunto tem 70 not\'icias, todas rotuladas manualmente na origem como fraude empresarial com empresa e pessoa citadas. Ainda n\~ao h\'a precis\~ao, revoca\c{c}\~ao nem F1 aqui, pois as triplas extra\'idas ainda n\~ao foram validadas por humano; isso fica como trabalho futuro por custo de tempo; expectativa de melhora com o script e prompt melhorados; publicado separado; aberto \`a valida\c{c}\~ao. Mas j\'a d\'a para medir sem ouro humano: RDF v\'alido em 70 de 70; valida\c{c}\~ao de formas, n\~ao conforme; proveni\^encia; nome normalizado; status; tipo de fraude; envolver pessoa e empresa; 70 de 70 processadas; 6.122 triplas somadas, 5.312 \'unicas. Resultados de precis\~ao, revoca\c{c}\~ao e F1 aqui s\~ao 52; segundo conjunto \'e 70, n\~ao humano-validado; nada inventado.
+
+% --------------------------------------------------------------------
+\section{Conclus\~oes}\label{sec:conclusoes}
+
+LLM com ontologia, exemplos, proveni\^encia e valida\c{c}\~ao humana produz grafo de fraude empresarial s\'olido em entidades; o gargalo \'e sem\^antica de rela\c{c}\~oes, mitigado por valida\c{c}\~ao humana, prompt endurecido e r\'egua estrita. A hip\'otese \'e parcialmente sustentada; os n\'umeros podem mudar e h\'a trabalhos futuros. Accur\'acia sint\'atica e sem\^antica s\~ao aplic\'aveis e medidas; as tr\^es no\c{c}\~oes s\~ao implementadas; accur\'acia sem\^antica totalmente autom\'atica e atualidade n\~ao s\~ao.
+
+% --------------------------------------------------------------------
+\section*{Trabalhos Futuros}\label{sec:futuro}
+
+Resolu\c{c}\~ao de entidades como pr\'oximo passo l\'ogico ap\'os extrair e relacionar entidades em RDF, neste trabalho, para vincular a bases de dados oficiais quais s\~ao as empresas e pessoas nas fraudes e fornecer base de apoio ao monitoramento de \'org\~aos de investiga\c{c}\~ao. Tamb\'em futuro: experimento comparativo pareado; conformidade de formas total; r\'otulos; Neo4j; re-anota\c{c}\~ao dupla; cria\c{c}\~ao de liga\c{c}\~oes externas; as 1--2 consultas finais; e valida\c{c}\~ao humana do segundo conjunto.
+
+% --------------------------------------------------------------------
+\section*{Reprodutibilidade}\label{sec:repro}
+
+Conjunto-ouro validado, segundo conjunto, ontologia, valida\c{c}\~ao de formas, todos os scripts e o framework de valida\c{c}\~ao --- com a valida\c{c}\~ao das triplas na aba de grafo de extractor --- s\~ao compartilhados num reposit\'orio p\'ublico, com pacote pronto para Overleaf, sem inventar. Nada aqui requer a documenta\c{c}\~ao interna. O servidor de valida\c{c}\~ao n\~ao tem autentica\c{c}\~ao; n\~ao expor al\'em da rede; restaurar de backup.\footnote{C\'odigo e dados para reprodutibilidade: \url{https://github.com/Paulo-Marcos-Assis/knowledge-graph}.}
+
+\bibliographystyle{sbc}
+\bibliography{trabalhos_relacionados/referencias_trabalhos_relacionados}
+
+\end{document}

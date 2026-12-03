@@ -1,0 +1,43 @@
+% ============================================================================
+% Seção 3: Trabalhos Relacionados (formato SBC, compatível com Overleaf)
+% Uso no documento principal (sbc-template.tex):
+%   No preâmbulo: \usepackage{booktabs,tabularx}
+%   No corpo:     \input{trabalhos_relacionados}
+%   Na bibliografia: \bibliographystyle{sbc}
+%                    
+% ============================================================================
+
+\section{Trabalhos Relacionados}\label{sec:trabalhos_relacionados}
+
+A geração automática de Grafos de Conhecimento (\emph{Knowledge Graphs} -- KGs) a partir de textos em linguagem natural tem sido sistematizada por Regino et al.~\cite{regino2025slr}, que analisam 150 estudos e propõem uma taxonomia em dez categorias, abrangendo especificidade de idioma, população de T-Box e A-Box, uso de modelos neurais, especificidade de domínio e criação de \emph{links} externos (\emph{Link Creation}). A revisão evidencia três lacunas centrais que motivam este trabalho: (i) a forte predominância de métodos voltados ao inglês, com escassez de abordagens avaliadas em português; (ii) a ausência de padrões-ouro (\emph{gold standards}) consolidados que combinem avaliação quantitativa por tipo de relação e inspeção semântica; e (iii) o baixo número de soluções que preparam as triplas extraídas para vinculação posterior a bases externas. No contexto nacional, o Tutorial~2 do SBBD~2024~\cite{regino2024tutorial} demonstrou a viabilidade de instruir Modelos de Linguagem de Grande Porte (LLMs) via \emph{few-shot} com listas de classes e propriedades (classes e propriedades) para gerar triplas RDF, mas restringiu-se a sentenças sintéticas de comércio eletrônico em inglês, sem avaliação em padrão-ouro, sem validação SHACL e sem tratamento de proveniência ou normalização para \emph{linkage}.
+
+Com a popularização de LLMs generativos, surgiram \emph{benchmarks} voltados à geração de KGs guiada por ontologias. O \emph{Text2KGBench}~\cite{mihindukulasooriya2023text2kgbench} avaliou a capacidade de LLMs aderirem a ontologias formais ao extrair fatos de texto; os resultados mostraram que, embora os modelos respeitem com frequência a estrutura do esquema, a precisão e a revocação factual estrita permanecem desafiadoras. Complementarmente, o \emph{LLM-KG-Bench}~\cite{frey2023llmkgbench} avaliou a proficiência de LLMs em ler e serializar diretamente a sintaxe RDF/Turtle, evidenciando a sensibilidade dos modelos a inversões de \emph{namespaces} e à qualidade dos exemplos \emph{few-shot}. Em relação ao controle de qualidade, o \emph{KGValidator}~\cite{boylan2024kgvalidator} propôs automatizar a validação de triplas por meio de agentes LLM, enquanto o \emph{xpSHACL}~\cite{publio2025xpshacl} integrou RAG e LLMs para tornar violações SHACL explicáveis. Diferentemente dessas abordagens puramente automatizadas, o domínio de notícias sobre fraudes corporativas exige rigor jurídico e conformidade com a LGPD (como a presunção de inocência na propriedade status da pessoa), razão pela qual o método aqui proposto combina SHACL determinístico como diagnóstico e validação humana em editor visual de grafo para estabelecer um padrão-ouro auditável.
+
+Para a língua portuguesa, trabalhos recentes vêm explorando LLMs na extração relacional. Pinto, Silva e Gonçalo Oliveira~\cite{pinto2026relexpt} apresentaram o conjunto \emph{RelEx-PT} para extração de relações em nível de sentença com supervisão distante da Wikidata, enquanto Santos, dos Santos e Souza~\cite{santos2026evaluating} aplicaram LLMs (como o Sabiá-4) para extrair triplas livres de notícias em português em um \emph{pipeline} de checagem de fatos. Embora alcancem alta acurácia em cenário fechado, os autores~\cite{santos2026evaluating} apontam que a expressividade irrestrita das triplas geradas por LLMs exige normalização de entidades e padronização de relações em cenários mais restritivos --- problema enfrentado neste trabalho por meio de uma T-Box fixa (), vocabulários controlados (tipo de fraude e status processual) e canonicalização explícita (nome normalizado).
+
+Por fim, como o presente experimento visa viabilizar uma etapa futura de Vinculação de Registros (\emph{Record Linkage} / \emph{Entity Resolution}) com bases públicas brasileiras (como CEIS, CNEP e quadros societários), esta pesquisa também dialoga com a literatura de KGs aplicados à resolução de entidades corporativas. Em dados de compras públicas, a plataforma \emph{TheyBuyForYou}~\cite{soylu2022theybuyforyou} demonstrou o valor de integrar registros empresariais e licitações em um KG para transparência, e Avogadro et al.~\cite{avogadro2025canonical} combinaram LLMs e KGs para construir registros canônicos de entidades públicas e fornecedores em escala. Do ponto de vista metodológico, Pons, Bilalli e Queralt~\cite{pons2025knowledge} mostraram que a estrutura de um KG (classes e vizinhança relacional) poda o espaço de candidatos e melhora a desambiguação \emph{zero-shot} por LLMs; Wang et al.~\cite{wang2024match} (\emph{COMEM}) investigaram estratégias de comparação e seleção de candidatos para reduzir o custo quadrático do \emph{entity matching}; e Zheng et al.~\cite{zheng2025degrag} evidenciaram a necessidade de resolução de entidades para eliminar redundâncias em KGs gerados por LLMs. Diferentemente de plataformas que partem de tabelas governamentais já estruturadas, a contribuição deste trabalho concentra-se na etapa anterior de extração confiável a partir de texto jornalístico não estruturado em português, preservando atributos normalizados, proveniência e vínculos societários e funcionais que servirão de filtros relacionais na etapa subsequente de \emph{linkage}. A Tabela~\ref{tab:trabalhos_relacionados} sintetiza a comparação entre os trabalhos discutidos e a abordagem proposta.
+
+\begin{table}[ht]
+\centering
+\caption{Quadro comparativo entre trabalhos relacionados e a abordagem proposta.}
+\label{tab:trabalhos_relacionados}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{2.5cm} p{2.2cm} X p{2.3cm} p{2.2cm} p{2.3cm}@{}}
+entaoprule
+{Trabalho} & {Domínio / Idioma} & {Técnica} & {Ontologia / SHACL} & {Validação / Ouro} & {Suporte a \emph{Linkage} / ER} \\
+\midrule
+Regino et al.~\cite{regino2025slr} & Revisão (150 estudos; maioria EN) & Taxonomia (OpenIE, SRL, neurais) & T-Box vs. A-Box; sem SHACL & Mapeia falta de \emph{gold standards} & Identifica \emph{Link Creation} como lacuna \\
+Tutorial 2 SBBD~\cite{regino2024tutorial} & E-commerce sintético / EN & LLM via API (\emph{few-shot}) & Lista simples (classes e propriedades) & Nenhuma & Não \\
+Text2KGBench~\cite{mihindukulasooriya2023text2kgbench} & Enciclopédico / EN & LLMs (\emph{zero/few-shot}) & Ontologia formal & Automática em \emph{benchmarks} & Não \\
+LLM-KG-Bench~\cite{frey2023llmkgbench} & Web Semântica / EN & LLMs gerando RDF/Turtle & Checagem sintática/semântica & Automática em tarefas & Não \\
+KGValidator~\cite{boylan2024kgvalidator} & Multi-domínio / EN & Agentes LLM (\emph{LLM-as-a-judge}) & Checagem estrutural & Automática por LLM & Parcial (consistência) \\
+xpSHACL~\cite{publio2025xpshacl} & Geral / EN & RAG + LLMs sobre SHACL & SHACL para explicabilidade & Explicação de violações & Não \\
+Santos et al.~\cite{santos2026evaluating} & Notícias (\emph{fact-checking}) / pt-BR & LLM (Sabiá-4), triplas livres & Sem T-Box fixa de domínio & Cenário fechado de fatos & Aponta falta de normalização \\
+TheyBuyForYou~\cite{soylu2022theybuyforyou} & Compras públicas / Multilíngue & ETL semântico estruturado & Ontologia OCDS/TBFY & Plataforma em produção & Sim (registros empresariais) \\
+Avogadro et al.~\cite{avogadro2025canonical} & Compras públicas / Multilíngue & LLMs + KG canônico & Esquema de fornecedores & Reconciliação em escala & Sim (\emph{semantic linking}) \\
+Pons et al.~\cite{pons2025knowledge} & Desambiguação / EN & KG + LLM \emph{zero-shot} & Hierarquia para poda & \emph{Benchmarks} de desambiguação & Sim (desambiguação) \\
+{Este Trabalho} & {Fraudes corporativas / pt-BR} & {LLM (qwen3.8:27b), \emph{few-shot} + pós-proc.} & {T-Box fixa () + SHACL + proveniência} & {Humana em grafo visual (Régua~A)} & {Preparado (nomeNormalizado, vínculos)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
