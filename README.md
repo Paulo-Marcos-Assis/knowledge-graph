@@ -1,6 +1,8 @@
 # knowledge-graph
 
-Repositório para reprodutibilidade: dataset ouro validado por humano, segundo conjunto de teste, ontologia, scripts e framework de validação. pt-BR; linguagem simples; sem formalismos.
+Repositório para reprodutibilidade: dataset de ouro com 52 triplas rdf validadas; conjunto de teste com 70 triplas extraídas, ainda não validadas; ontologia; scripts e framework de validação
+
+Modelo LLM utilizado: `3.8:27b`.
 
 O que tem aqui:
 
