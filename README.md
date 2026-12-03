@@ -9,7 +9,6 @@ O que tem aqui:
 - `ontologia/` — `fr_unificada.ttl` + `shapes.ttl`.
 - `scripts/` — **todos os scripts**.
 - `framework_validacao/` — **framework de validacao**; **validacao das triplas na aba KG (extractor)**.
-- `template_sbc/` — template SBC (`sbc-template.sty`, `sbc.bst`, `caption2.sty`, `sbc-template.tex`).
 
 Nada inventado. Servidor de validacao **sem autenticacao**; nao expor; restaurar de backup.
 
