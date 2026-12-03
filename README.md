@@ -1,6 +1,6 @@
 # knowledge-graph
 
-Repositório à parte para reprodutibilidade do artigo (trabalho em andamento; pt-BR; linguagem simples; sem formalismos).
+Repositório para reprodutibilidade: dataset ouro validado por humano, segundo conjunto de teste, ontologia, scripts e framework de validação. pt-BR; linguagem simples; sem formalismos.
 
 O que tem aqui:
 
@@ -10,8 +10,6 @@ O que tem aqui:
 - `scripts/` — **todos os scripts**.
 - `framework_validacao/` — **framework de validacao**; **validacao das triplas na aba KG (extractor)**.
 - `template_sbc/` — template SBC (`sbc-template.sty`, `sbc.bst`, `caption2.sty`, `sbc-template.tex`).
-
-Os fontes do artigo (`main.tex`, `main.pdf`, etc.), o pacote Overleaf, `trabalhos_relacionados/` e os readmes de apoio foram removidos deste repositório.
 
 Nada inventado. Servidor de validacao **sem autenticacao**; nao expor; restaurar de backup.
 
