@@ -10,6 +10,3 @@ O que tem aqui:
 - `scripts/` — **todos os scripts**.
 - `framework_validacao/` — **framework de validacao**; **validacao das triplas na aba KG (extractor)**.
 
-Nada inventado. Servidor de validacao **sem autenticacao**; nao expor; restaurar de backup.
-
-Submetido para: https://github.com/Paulo-Marcos-Assis/knowledge-graph.git
